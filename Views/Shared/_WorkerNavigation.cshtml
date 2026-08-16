@@ -1,0 +1,150 @@
+﻿
+
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+
+        <span class="brand-mark"></span>
+
+        <span>GHANA FLEETS</span>
+
+    </div>
+
+
+    <nav class="sidebar-navigation">
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="sidebar-link">
+
+            <svg width="16"
+                 height="16"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="3"
+                      y="3"
+                      width="7"
+                      height="7" />
+
+                <rect x="14"
+                      y="3"
+                      width="7"
+                      height="7" />
+
+                <rect x="3"
+                      y="14"
+                      width="7"
+                      height="7" />
+
+                <rect x="14"
+                      y="14"
+                      width="7"
+                      height="7" />
+
+            </svg>
+
+            <span>Dashboard</span>
+
+        </a>
+
+
+        <a asp-controller="Leave"
+           asp-action="Apply"
+           class="sidebar-link">
+
+            <svg width="16"
+                 height="16"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="3"
+                      y="4"
+                      width="18"
+                      height="17"
+                      rx="2" />
+
+                <line x1="16"
+                      y1="2"
+                      x2="16"
+                      y2="6" />
+
+                <line x1="8"
+                      y1="2"
+                      x2="8"
+                      y2="6" />
+
+                <line x1="3"
+                      y1="10"
+                      x2="21"
+                      y2="10" />
+
+            </svg>
+
+            <span>Apply for Leave</span>
+
+        </a>
+
+    </nav>
+
+</aside>
+
+
+<header class="topbar">
+
+    <div class="topbar-user">
+
+        <strong>
+            @User.Identity?.Name
+        </strong>
+
+        <span class="topbar-divider"></span>
+
+        <span class="topbar-role">
+            WORKER
+        </span>
+
+    </div>
+
+
+    <form asp-controller="Account"
+          asp-action="Logout"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                class="logout-link">
+
+            <svg width="16"
+                 height="16"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M10 17l5-5-5-5" />
+
+                <path d="M15 12H3" />
+
+                <path d="M21 19V5a2 2 0 0 0-2-2h-6" />
+
+            </svg>
+
+            <span>Logout</span>
+
+        </button>
+
+    </form>
+
+</header>

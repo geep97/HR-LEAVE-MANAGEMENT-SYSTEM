@@ -1,21 +1,311 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using HR_Leave_Management_System.Models
+
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - Ghana Leave Management System</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
 
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <title>
+        @ViewData["Title"] - Ghana Leave Management System
+    </title>
+
+
+    <!-- Global CSS -->
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <!-- Shared Layout / Navigation CSS -->
+    <link rel="stylesheet"
+          href="~/css/layout.css"
+          asp-append-version="true" />
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
+
+    <!-- Leave Application CSS -->
+    <link rel="stylesheet"
+          href="~/css/leave.css"
+          asp-append-version="true" />
+
+
+    <!-- Optional page-specific styles -->
+    @await RenderSectionAsync("Styles", required: false)
+
 </head>
+
 
 <body>
 
-    <main class="page-container">
-        @RenderBody()
-    </main>
+    <div class="app-shell">
 
-    @await RenderSectionAsync("Scripts", required: false)
+
+        <!-- =========================================
+             SHARED TOP NAVIGATION
+             ========================================= -->
+
+        <header class="topbar">
+
+
+            <!-- BRAND -->
+
+            <div class="topbar-brand">
+
+                <span class="brand-mark"></span>
+
+                <span class="brand-name">
+                    GHANA FLEETS
+                </span>
+
+            </div>
+
+
+            <!-- MAIN NAVIGATION -->
+
+            <nav class="main-navigation">
+
+
+                <!-- DASHBOARD -->
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="navigation-link">
+
+                    <span class="navigation-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="4"
+                                  y="4"
+                                  width="6"
+                                  height="6"
+                                  rx="1">
+                            </rect>
+
+                            <rect x="14"
+                                  y="4"
+                                  width="6"
+                                  height="6"
+                                  rx="1">
+                            </rect>
+
+                            <rect x="4"
+                                  y="14"
+                                  width="6"
+                                  height="6"
+                                  rx="1">
+                            </rect>
+
+                            <rect x="14"
+                                  y="14"
+                                  width="6"
+                                  height="6"
+                                  rx="1">
+                            </rect>
+
+                        </svg>
+
+                    </span>
+
+                    <span>
+                        Dashboard
+                    </span>
+
+                </a>
+
+
+                <!-- APPLY FOR LEAVE -->
+
+                <a asp-controller="Leave"
+                   asp-action="Apply"
+                   class="navigation-link">
+
+                    <span class="navigation-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="4"
+                                  y="5"
+                                  width="16"
+                                  height="15"
+                                  rx="2">
+                            </rect>
+
+                            <line x1="8"
+                                  y1="3"
+                                  x2="8"
+                                  y2="7">
+                            </line>
+
+                            <line x1="16"
+                                  y1="3"
+                                  x2="16"
+                                  y2="7">
+                            </line>
+
+                            <line x1="4"
+                                  y1="10"
+                                  x2="20"
+                                  y2="10">
+                            </line>
+
+                        </svg>
+
+                    </span>
+
+                    <span>
+                        Apply for Leave
+                    </span>
+
+                </a>
+
+
+            </nav>
+
+
+            <!-- =========================================
+                 USER AREA
+                 ========================================= -->
+
+            <div class="topbar-user">
+
+
+                <div class="user-information">
+
+
+                    <!-- USER NAME -->
+
+                    <strong>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var currentUser =
+                                await UserManager.GetUserAsync(User);
+
+                            if (currentUser != null)
+                            {
+                                @($"{currentUser.FirstName} {currentUser.LastName}")
+                            }
+                            else
+                            {
+                                @User.Identity.Name
+                            }
+                        }
+
+                    </strong>
+
+
+                    <!-- DIVIDER -->
+
+                    <span class="user-divider"></span>
+
+
+                    <!-- USER ROLE -->
+
+                    <span class="user-role">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var currentUser =
+                                await UserManager.GetUserAsync(User);
+
+                            if (currentUser != null)
+                            {
+                                var roles =
+                                    await UserManager.GetRolesAsync(currentUser);
+
+                                if (roles.Any())
+                                {
+                                    @roles.First().ToUpper()
+                                }
+                            }
+                        }
+
+                    </span>
+
+                </div>
+
+
+                <!-- =========================================
+                     LOGOUT
+                     ========================================= -->
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="logout-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="logout-link">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4">
+                            </path>
+
+                            <path d="M14 8l4 4-4 4">
+                            </path>
+
+                            <line x1="9"
+                                  y1="12"
+                                  x2="18"
+                                  y2="12">
+                            </line>
+
+                        </svg>
+
+                        <span>
+                            Logout
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+            </div>
+
+        </header>
+
+
+        <!-- =========================================
+             PAGE CONTENT
+             ========================================= -->
+
+        <main class="page-content">
+
+            @RenderBody()
+
+        </main>
+
+
+    </div>
+
+
+    <!-- =========================================
+         PAGE-SPECIFIC SCRIPTS
+         ========================================= -->
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false
+    )
 
 </body>
+
 </html>

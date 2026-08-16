@@ -1,8 +1,689 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using HR_Leave_Management_System.Models
+@using HR_Leave_Management_System.Models.ViewModel
+
+@model WorkerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Worker Dashboard";
+
+    var today = DateTime.Today;
+
+    var hasBlockingLeave = Model.LeaveRequests.Any(l =>
+        l.Status == LeaveStatus.Pending ||
+        (
+            l.Status == LeaveStatus.Approved &&
+            l.EndDate.Date >= today
+        ));
+
+    var pendingCount = Model.LeaveRequests.Count(l =>
+        l.Status == LeaveStatus.Pending);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="dashboard-page">
+
+    <!-- =========================================
+         PAGE HEADER
+         ========================================= -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Worker Dashboard</h1>
+
+            <p>
+                View your leave balance and leave requests.
+            </p>
+        </div>
+
+        @if (hasBlockingLeave)
+        {
+            <button class="apply-leave-button disabled"
+                    type="button"
+                    disabled>
+                Leave Request Pending
+            </button>
+        }
+        else
+        {
+            <a asp-controller="Leave"
+               asp-action="Apply"
+               class="apply-leave-button">
+                Apply for Leave
+            </a>
+        }
+
+    </div>
+
+
+    <!-- =========================================
+         SUCCESS MESSAGE
+         ========================================= -->
+
+    @if (TempData["LeaveSuccess"] != null)
+    {
+        <div class="dashboard-alert success-alert">
+
+            <div class="alert-icon success-icon">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M20 6L9 17l-5-5"></path>
+
+                </svg>
+
+            </div>
+
+            <div>
+                <strong>
+                    @TempData["LeaveSuccess"]
+                </strong>
+            </div>
+
+        </div>
+    }
+
+
+    <!-- =========================================
+         ERROR MESSAGE
+         ========================================= -->
+
+    @if (TempData["LeaveError"] != null)
+    {
+        <div class="dashboard-alert error-alert">
+
+            <div class="alert-icon error-icon">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9"></circle>
+
+                    <line x1="12"
+                          y1="8"
+                          x2="12"
+                          y2="12"></line>
+
+                    <circle cx="12"
+                            cy="16"
+                            r="0.7"
+                            fill="currentColor"></circle>
+
+                </svg>
+
+            </div>
+
+            <div>
+                <strong>
+                    @TempData["LeaveError"]
+                </strong>
+            </div>
+
+        </div>
+    }
+
+
+    <!-- =========================================
+         PENDING REQUEST ALERT
+         ========================================= -->
+
+    @if (pendingCount > 0)
+    {
+        <div class="dashboard-alert pending-alert">
+
+            <div class="alert-icon pending-icon">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9"></circle>
+
+                    <polyline points="12,7 12,12 15,14"></polyline>
+
+                </svg>
+
+            </div>
+
+            <div class="pending-message">
+
+                <strong>
+                    You have
+                    @pendingCount
+                    leave request@(pendingCount == 1 ? "" : "s")
+                    awaiting approval.
+                </strong>
+
+                <span>
+                    You can submit another leave request once your
+                    pending request has been resolved.
+                </span>
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- =========================================
+         LEAVE BALANCE CARDS
+         ========================================= -->
+
+    <div class="leave-balance-grid">
+
+        <!-- TOTAL ANNUAL DAYS -->
+
+        <div class="balance-card">
+
+            <div class="balance-card-label">
+                TOTAL ANNUAL DAYS
+            </div>
+
+            <div class="balance-card-value">
+                <span>
+                    @Model.TotalAnnualDays
+                </span>
+
+                <small>
+                    / @Model.TotalAnnualDays
+                </small>
+            </div>
+
+            <div class="balance-progress">
+
+                <div class="balance-progress-fill"
+                     style="width: 100%;">
+                </div>
+
+            </div>
+
+            <div class="balance-card-description">
+                Annual leave entitlement
+            </div>
+
+        </div>
+
+
+        <!-- DAYS USED -->
+
+        <div class="balance-card">
+
+            <div class="balance-card-label">
+                DAYS USED
+            </div>
+
+            <div class="balance-card-value">
+
+                <span>
+                    @Model.DaysUsed
+                </span>
+
+                <small>
+                    / @Model.TotalAnnualDays
+                </small>
+
+            </div>
+
+            <div class="balance-progress">
+
+                <div class="balance-progress-fill"
+                     style="width: @(Model.TotalAnnualDays > 0
+                         ? Math.Min(
+                             100,
+                             (double)Model.DaysUsed /
+                             Model.TotalAnnualDays * 100
+                         )
+                         : 0)%;">
+                </div>
+
+            </div>
+
+            <div class="balance-card-description">
+                Approved annual leave used
+            </div>
+
+        </div>
+
+
+        <!-- DAYS REMAINING -->
+
+        <div class="balance-card">
+
+            <div class="balance-card-label">
+                DAYS REMAINING
+            </div>
+
+            <div class="balance-card-value">
+
+                <span>
+                    @Model.DaysRemaining
+                </span>
+
+                <small>
+                    / @Model.TotalAnnualDays
+                </small>
+
+            </div>
+
+            <div class="balance-progress">
+
+                <div class="balance-progress-fill"
+                     style="width: @(Model.TotalAnnualDays > 0
+                         ? Math.Min(
+                             100,
+                             (double)Model.DaysRemaining /
+                             Model.TotalAnnualDays * 100
+                         )
+                         : 0)%;">
+                </div>
+
+            </div>
+
+            <div class="balance-card-description">
+                Available annual leave
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         LEAVE REQUESTS
+         ========================================= -->
+
+    <section class="requests-card">
+
+        <div class="requests-header">
+
+            <h2>
+                My Leave Requests
+            </h2>
+
+            <p>
+                View the status of your submitted leave applications.
+            </p>
+
+        </div>
+
+
+        <div class="requests-table-wrapper">
+
+            <table class="requests-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            TYPE
+                        </th>
+
+                        <th>
+                            START DATE
+                        </th>
+
+                        <th>
+                            END DATE
+                        </th>
+
+                        <th>
+                            DAYS
+                        </th>
+
+                        <th>
+                            STATUS
+                        </th>
+
+                        <th>
+                            ACTION
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.LeaveRequests.Any())
+                    {
+                        foreach (var leave in Model.LeaveRequests)
+                        {
+                            var days =
+                                (leave.EndDate.Date -
+                                 leave.StartDate.Date).Days + 1;
+
+                            <tr>
+
+                                <td class="leave-type">
+                                    @leave.LeaveType
+                                </td>
+
+                                <td>
+                                    @leave.StartDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    @leave.EndDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td class="leave-days">
+                                    @days
+                                </td>
+
+                                <td>
+
+                                    @if (leave.Status == LeaveStatus.Pending)
+                                    {
+                                        <span class="status-badge pending">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <circle cx="12"
+                                                        cy="12"
+                                                        r="8"></circle>
+
+                                                <polyline points="12,7 12,12 15,14"></polyline>
+
+                                            </svg>
+
+                                            Pending
+
+                                        </span>
+                                    }
+                                    else if (leave.Status == LeaveStatus.Approved)
+                                    {
+                                        <span class="status-badge approved">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <path d="M20 6L9 17l-5-5"></path>
+
+                                            </svg>
+
+                                            Approved
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge rejected">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <line x1="7"
+                                                      y1="7"
+                                                      x2="17"
+                                                      y2="17"></line>
+
+                                                <line x1="17"
+                                                      y1="7"
+                                                      x2="7"
+                                                      y2="17"></line>
+
+                                            </svg>
+
+                                            Rejected
+
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (leave.Status == LeaveStatus.Pending)
+                                    {
+                                        <button type="button"
+                                                class="cancel-button"
+                                                onclick="openCancelModal(@leave.Id)">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <line x1="7"
+                                                      y1="7"
+                                                      x2="17"
+                                                      y2="17"></line>
+
+                                                <line x1="17"
+                                                      y1="7"
+                                                      x2="7"
+                                                      y2="17"></line>
+
+                                            </svg>
+
+                                            <span>
+                                                Cancel
+                                            </span>
+
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="no-action">
+                                            —
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="6"
+                                class="empty-state">
+
+                                <div class="empty-state-icon">
+
+                                    <svg viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <rect x="4"
+                                              y="5"
+                                              width="16"
+                                              height="15"
+                                              rx="2"></rect>
+
+                                        <line x1="8"
+                                              y1="3"
+                                              x2="8"
+                                              y2="7"></line>
+
+                                        <line x1="16"
+                                              y1="3"
+                                              x2="16"
+                                              y2="7"></line>
+
+                                        <line x1="4"
+                                              y1="10"
+                                              x2="20"
+                                              y2="10"></line>
+
+                                    </svg>
+
+                                </div>
+
+                                <strong>
+                                    No leave requests yet
+                                </strong>
+
+                                <span>
+                                    Your submitted leave applications
+                                    will appear here.
+                                </span>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
 </div>
+
+
+<!-- =========================================
+     CANCEL CONFIRMATION MODAL
+     ========================================= -->
+
+<div id="cancelModal"
+     class="cancel-modal-overlay"
+     aria-hidden="true">
+
+    <div class="cancel-modal">
+
+        <div class="cancel-modal-icon">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <circle cx="12"
+                        cy="12"
+                        r="9"></circle>
+
+                <line x1="12"
+                      y1="8"
+                      x2="12"
+                      y2="12"></line>
+
+                <circle cx="12"
+                        cy="16"
+                        r="0.7"
+                        fill="currentColor"></circle>
+
+            </svg>
+
+        </div>
+
+
+        <div class="cancel-modal-content">
+
+            <h3>
+                Cancel this leave request?
+            </h3>
+
+            <p>
+                This will remove your pending leave application
+                and you'll be able to submit a new request.
+            </p>
+
+        </div>
+
+
+        <div class="cancel-modal-actions">
+
+            <button type="button"
+                    class="modal-secondary-button"
+                    onclick="closeCancelModal()">
+                Keep Request
+            </button>
+
+
+            <form asp-controller="Leave"
+                  asp-action="Cancel"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       id="cancelLeaveId"
+                       name="id" />
+
+                <button type="submit"
+                        class="modal-danger-button">
+                    Cancel Request
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function openCancelModal(leaveId) {
+
+        const modal =
+            document.getElementById("cancelModal");
+
+        const input =
+            document.getElementById("cancelLeaveId");
+
+        input.value = leaveId;
+
+        modal.classList.add("show");
+
+        modal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.classList.add(
+            "modal-open"
+        );
+    }
+
+
+    function closeCancelModal() {
+
+        const modal =
+            document.getElementById("cancelModal");
+
+        modal.classList.remove("show");
+
+        modal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        document.body.classList.remove(
+            "modal-open"
+        );
+    }
+
+
+    document
+        .getElementById("cancelModal")
+        .addEventListener(
+            "click",
+            function (event) {
+
+                if (event.target === this) {
+                    closeCancelModal();
+                }
+
+            }
+        );
+
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (event.key === "Escape") {
+                closeCancelModal();
+            }
+
+        }
+    );
+
+</script>

@@ -1,7 +1,8 @@
+using HR_Leave_Management_System.Data;
+using HR_Leave_Management_System.Models;
+using HR_Leave_Management_System.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using HR_Leave_Management_System.Models;
-using HR_Leave_Management_System.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<DataSeeder>();
+builder.Services.AddScoped<ILeaveService, LeaveService>();
 
 
 
@@ -25,6 +27,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders()
 .AddDefaultUI();
+
 
 
 var app = builder.Build();

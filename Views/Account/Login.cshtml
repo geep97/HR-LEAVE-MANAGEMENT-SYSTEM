@@ -3,82 +3,155 @@
 
 @{
     ViewData["Title"] = "Login";
-    Layout = "_Layout";
+    Layout = null;
 }
 
-<div class="login-page">
-    <div class="login-card">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <div class="login-header">
-            <div class="portal-label">GOVERNMENT STAFF PORTAL</div>
-            <h1>Ghana Leave Management System</h1>
-        </div>
+    <title>Login - Ghana Leave Management System</title>
 
-        <form asp-controller="Account" asp-action="Login" method="post">
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
 
-            @Html.AntiForgeryToken()
+<body>
 
-            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="login-page">
 
-            <div class="form-group">
-                <label asp-for="Email">STAFF EMAIL ADDRESS</label>
-                <input asp-for="Email"
-                       type="email"
-                       autocomplete="username"
-                       placeholder="Enter your email" />
-                <span asp-validation-for="Email" class="validation-message"></span>
-            </div>
+        <div class="login-card">
 
-            <div class="form-group">
-                <label asp-for="Password">PASSWORD</label>
+            <div class="login-header">
 
-                <div class="password-wrapper">
-                    <input asp-for="Password"
-                           id="passwordInput"
-                           type="password"
-                           autocomplete="current-password"
-                           placeholder="Enter your password" />
-
-                    <button type="button"
-                            class="password-toggle"
-                            id="passwordToggle"
-                            aria-label="Show password">
-                        <span id="eyeIcon">◉</span>
-                    </button>
+                <div class="portal-label">
+                    GOVERNMENT STAFF PORTAL
                 </div>
 
-                <span asp-validation-for="Password" class="validation-message"></span>
+                <h1>
+                    Ghana Leave Management System
+                </h1>
+
             </div>
 
-            <button type="submit" class="login-button">
-                Sign In to Portal
-            </button>
 
-        </form>
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary">
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="Email">
+                        STAFF EMAIL ADDRESS
+                    </label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           autocomplete="username"
+                           placeholder="Enter your email" />
+
+                    <span asp-validation-for="Email"
+                          class="validation-message">
+                    </span>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="Password">
+                        PASSWORD
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input asp-for="Password"
+                               id="passwordInput"
+                               type="password"
+                               autocomplete="current-password"
+                               placeholder="Enter your password" />
+
+                        <button type="button"
+                                class="password-toggle"
+                                id="passwordToggle"
+                                aria-label="Show password">
+
+                            <span id="eyeIcon">◉</span>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="validation-message">
+                    </span>
+
+                </div>
+
+
+                <button type="submit"
+                        class="login-button">
+
+                    Sign In to Portal
+
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
-</div>
 
-@section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const passwordInput = document.getElementById("passwordInput");
-        const passwordToggle = document.getElementById("passwordToggle");
-        const eyeIcon = document.getElementById("eyeIcon");
 
-        passwordToggle.addEventListener("click", function () {
+            const passwordInput =
+                document.getElementById("passwordInput");
 
-            if (passwordInput.type === "password") {
-                passwordInput.type = "text";
-                passwordToggle.setAttribute("aria-label", "Hide password");
-                eyeIcon.textContent = "◉";
-            } else {
-                passwordInput.type = "password";
-                passwordToggle.setAttribute("aria-label", "Show password");
-                eyeIcon.textContent = "◉";
-            }
+            const passwordToggle =
+                document.getElementById("passwordToggle");
 
-        });
+            const eyeIcon =
+                document.getElementById("eyeIcon");
+
+
+            passwordToggle.addEventListener("click", function () {
+
+                if (passwordInput.type === "password") {
+
+                    passwordInput.type = "text";
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Hide password"
+                    );
+
+                } else {
+
+                    passwordInput.type = "password";
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Show password"
+                    );
+
+                }
+
+            });
+
     </script>
-}
+
+</body>
+</html>

@@ -1,0 +1,348 @@
+﻿/* =========================================
+   APPLICATION SHELL
+   ========================================= */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fa;
+    color: #1d2d50;
+}
+
+.app-shell {
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+
+/* =========================================
+   TOP NAVIGATION
+   ========================================= */
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    background: #ffffff;
+    border-bottom: 1px solid #dce1e7;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+
+/* =========================================
+   BRAND
+   ========================================= */
+
+.topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #1d2d50;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    flex-shrink: 0;
+}
+
+    .topbar-brand:hover {
+        color: #1d2d50;
+    }
+
+
+/* =========================================
+   BRAND MARK
+   ========================================= */
+
+.brand-mark {
+    width: 18px;
+    height: 18px;
+    background: #1d2d50;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   MAIN NAVIGATION
+   ========================================= */
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 48px;
+}
+
+
+/* =========================================
+   NAVIGATION LINKS
+   ========================================= */
+
+.navigation-link {
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 13px;
+    border-radius: 5px;
+    color: #647187;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+    .navigation-link:hover {
+        background: #f3f5f8;
+        color: #1d2d50;
+    }
+
+
+    /* =========================================
+   ACTIVE NAVIGATION LINK
+   ========================================= */
+
+    .navigation-link.active {
+        background: #eef1f6;
+        color: #1d2d50;
+    }
+
+
+/* =========================================
+   NAVIGATION ICON
+   ========================================= */
+
+.navigation-icon {
+    width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .navigation-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+
+/* =========================================
+   USER AREA
+   ========================================= */
+
+.topbar-user {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    color: #1d2d50;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   USER INFORMATION
+   ========================================= */
+
+.user-information {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .user-information strong {
+        font-weight: 700;
+    }
+
+
+/* =========================================
+   USER DIVIDER
+   ========================================= */
+
+.user-divider {
+    width: 1px;
+    height: 18px;
+    background: #d8dce2;
+}
+
+
+/* =========================================
+   USER ROLE
+   ========================================= */
+
+.user-role {
+    color: #647187;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================
+   LOGOUT FORM
+   ========================================= */
+
+.logout-form {
+    margin: 0;
+    padding: 0;
+}
+
+
+/* =========================================
+   LOGOUT BUTTON
+   ========================================= */
+
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #647187;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+    .logout-link:hover {
+        color: #1d2d50;
+    }
+
+
+    /* =========================================
+   LOGOUT ICON
+   ========================================= */
+
+    .logout-link svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+
+/* =========================================
+   PAGE CONTENT
+   ========================================= */
+
+.page-content {
+    min-height: 100vh;
+    padding-top: 64px;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .topbar {
+        padding: 0 24px;
+    }
+
+    .main-navigation {
+        margin-left: 24px;
+    }
+
+    .topbar-user {
+        gap: 18px;
+    }
+}
+
+
+@media (max-width: 720px) {
+
+    .topbar {
+        height: auto;
+        min-height: 64px;
+        flex-wrap: wrap;
+        padding: 12px 20px;
+    }
+
+    .main-navigation {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 10px;
+        padding-bottom: 2px;
+    }
+
+    .topbar-user {
+        margin-left: auto;
+    }
+
+    .page-content {
+        padding-top: 118px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    .topbar {
+        padding: 12px 16px;
+    }
+
+    .topbar-brand {
+        font-size: 12px;
+    }
+
+    .topbar-user {
+        gap: 8px;
+    }
+
+    .user-role {
+        display: none;
+    }
+
+    .user-divider {
+        display: none;
+    }
+
+    .main-navigation {
+        gap: 2px;
+    }
+
+    .navigation-link {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .navigation-icon {
+        display: none;
+    }
+
+    .logout-link span {
+        display: none;
+    }
+
+    .page-content {
+        padding-top: 116px;
+    }
+}

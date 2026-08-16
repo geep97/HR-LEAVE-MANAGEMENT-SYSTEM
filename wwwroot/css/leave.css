@@ -1,0 +1,312 @@
+﻿/* =========================================
+   LEAVE APPLICATION
+   ========================================= */
+
+.leave-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 46px 32px 70px;
+}
+
+
+/* =========================================
+   PAGE HEADER
+   ========================================= */
+
+.leave-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+    .leave-page-header h1 {
+        margin: 0 0 7px;
+        color: #1d2d50;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .leave-page-header p {
+        margin: 0;
+        color: #6c778a;
+        font-size: 13px;
+    }
+
+
+/* =========================================
+   BACK BUTTON
+   ========================================= */
+
+.leave-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: 1px solid #d6dce4;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #536076;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+    .leave-back-button:hover {
+        background: #f7f8fa;
+        color: #1d2d50;
+    }
+
+
+/* =========================================
+   CARD
+   ========================================= */
+
+.leave-card {
+    max-width: 900px;
+    background: #ffffff;
+    border: 1px solid #dce1e7;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+
+/* =========================================
+   CARD HEADER
+   ========================================= */
+
+.leave-card-header {
+    padding: 23px 26px;
+    border-bottom: 1px solid #dce1e7;
+}
+
+    .leave-card-header h2 {
+        margin: 0 0 6px;
+        color: #1d2d50;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .leave-card-header p {
+        margin: 0;
+        color: #778196;
+        font-size: 12px;
+    }
+
+
+/* =========================================
+   FORM
+   ========================================= */
+
+.leave-form {
+    padding: 28px 26px 26px;
+}
+
+.leave-form-group {
+    margin-bottom: 22px;
+}
+
+    .leave-form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #344158;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+
+/* =========================================
+   INPUTS
+   ========================================= */
+
+.leave-input {
+    width: 100%;
+    height: 43px;
+    box-sizing: border-box;
+    padding: 0 13px;
+    border: 1px solid #cfd6df;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #25334d;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .leave-input:focus {
+        border-color: #1d2d50;
+        box-shadow: 0 0 0 2px rgba(29, 45, 80, 0.08);
+    }
+
+    .leave-input::placeholder {
+        color: #9aa3b2;
+    }
+
+
+/* =========================================
+   DATE INPUTS
+   ========================================= */
+
+.leave-date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+
+/* =========================================
+   REASON TEXTAREA
+   ========================================= */
+
+.leave-reason {
+    height: auto;
+    min-height: 130px;
+    padding: 12px 13px;
+    resize: vertical;
+}
+
+
+/* =========================================
+   VALIDATION
+   ========================================= */
+
+.leave-field-error {
+    display: block;
+    margin-top: 6px;
+    color: #c62828;
+    font-size: 11px;
+}
+
+.leave-validation-summary {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: #fff4f4;
+    color: #c62828;
+    font-size: 12px;
+}
+
+    .leave-validation-summary:empty {
+        display: none;
+    }
+
+
+/* =========================================
+   FORM ACTIONS
+   ========================================= */
+
+.leave-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid #e3e7ec;
+}
+
+
+/* =========================================
+   CANCEL BUTTON
+   ========================================= */
+
+.leave-cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 41px;
+    padding: 0 20px;
+    border: 1px solid #d2d8e0;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #536076;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+    .leave-cancel-button:hover {
+        background: #f7f8fa;
+        color: #1d2d50;
+    }
+
+
+/* =========================================
+   SUBMIT BUTTON
+   ========================================= */
+
+.leave-submit-button {
+    height: 41px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 5px;
+    background: #1d2d50;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+    .leave-submit-button:hover {
+        background: #263a62;
+    }
+
+    .leave-submit-button:active {
+        transform: translateY(1px);
+    }
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    .leave-content {
+        padding: 32px 20px 50px;
+    }
+
+    .leave-date-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .leave-page-header {
+        gap: 18px;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .leave-content {
+        padding: 28px 16px 40px;
+    }
+
+    .leave-page-header {
+        flex-direction: column;
+    }
+
+    .leave-card-header {
+        padding: 20px 18px;
+    }
+
+    .leave-form {
+        padding: 22px 18px;
+    }
+
+    .leave-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .leave-cancel-button,
+    .leave-submit-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,230 @@
+﻿@model HR_Leave_Management_System.Models.ViewModel.ApplyLeaveViewModel
+
+@{
+    ViewData["Title"] = "Apply for Leave";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/leave.css"
+          asp-append-version="true" />
+}
+
+
+<div class="leave-content">
+
+    <!-- PAGE HEADER -->
+
+    <div class="leave-page-header">
+
+        <div>
+            <h1>Apply for Leave</h1>
+
+            <p>
+                Submit a request for leave from work.
+            </p>
+        </div>
+
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="leave-back-button">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- APPLICATION CARD -->
+
+    <div class="leave-card">
+
+        <!-- CARD HEADER -->
+
+        <div class="leave-card-header">
+
+            <h2>Leave Application</h2>
+
+            <p>
+                Complete the form below to submit your leave request.
+            </p>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form asp-controller="Leave"
+              asp-action="Apply"
+              method="post"
+              class="leave-form">
+
+            @Html.AntiForgeryToken()
+
+
+            <!-- VALIDATION SUMMARY -->
+
+            <div asp-validation-summary="ModelOnly"
+                 class="leave-validation-summary">
+            </div>
+
+
+            <!-- LEAVE TYPE -->
+
+            <div class="leave-form-group">
+
+                <label asp-for="LeaveType">
+                    Leave Type
+                </label>
+
+                <select asp-for="LeaveType"
+                        class="leave-input">
+
+                    <option value="">
+                        Select leave type
+                    </option>
+
+                    @foreach (var leaveType in Enum.GetValues<HR_Leave_Management_System.Models.LeaveType>())
+                    {
+                        <option value="@leaveType">
+                            @leaveType
+                        </option>
+                    }
+
+                </select>
+
+                <span asp-validation-for="LeaveType"
+                      class="leave-field-error">
+                </span>
+
+            </div>
+
+
+            <!-- DATES -->
+
+            <div class="leave-date-row">
+
+
+                <!-- START DATE -->
+
+                <div class="leave-form-group">
+
+                    <label asp-for="StartDate">
+                        Start Date
+                    </label>
+
+                    <input asp-for="StartDate"
+                           type="date"
+                           class="leave-input"
+                           id="startDate" />
+
+                    <span asp-validation-for="StartDate"
+                          class="leave-field-error">
+                    </span>
+
+                </div>
+
+
+                <!-- END DATE -->
+
+                <div class="leave-form-group">
+
+                    <label asp-for="EndDate">
+                        End Date
+                    </label>
+
+                    <input asp-for="EndDate"
+                           type="date"
+                           class="leave-input"
+                           id="endDate" />
+
+                    <span asp-validation-for="EndDate"
+                          class="leave-field-error">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- REASON -->
+
+            <div class="leave-form-group">
+
+                <label asp-for="Reason">
+                    Reason
+                </label>
+
+                <textarea asp-for="Reason"
+                          class="leave-input leave-reason"
+                          placeholder="Please explain the reason for your leave..."></textarea>
+
+                <span asp-validation-for="Reason"
+                      class="leave-field-error">
+                </span>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="leave-form-actions">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="leave-cancel-button">
+                    Cancel
+                </a>
+
+
+                <button type="submit"
+                        class="leave-submit-button">
+                    Submit Leave Request
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const startDate = document.getElementById("startDate");
+        const endDate = document.getElementById("endDate");
+
+
+        // Prevent selecting dates in the past
+        const today = new Date().toISOString().split("T")[0];
+
+        startDate.min = today;
+        endDate.min = today;
+
+
+        // When the start date changes,
+        // the end date cannot be earlier than it.
+        startDate.addEventListener("change", function () {
+
+            endDate.min = startDate.value;
+
+            // If the current end date is before
+            // the newly selected start date,
+            // clear the end date.
+            if (
+                endDate.value &&
+                endDate.value < startDate.value
+            ) {
+                endDate.value = "";
+            }
+
+        });
+
+    </script>
+}

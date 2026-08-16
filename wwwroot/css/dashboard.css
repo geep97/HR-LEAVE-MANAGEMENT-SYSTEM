@@ -1,0 +1,662 @@
+﻿/* =========================================================
+   GLOBAL RESET
+   Fixes the width/padding overflow bug: without this,
+   `width: 100%` + horizontal padding adds extra width on
+   top of 100%, pushing content past the viewport edge.
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   WORKER DASHBOARD
+   ========================================================= */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 40px 64px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+}
+
+    .dashboard-header h1 {
+        margin: 0;
+        color: #1f355d;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.4px;
+    }
+
+    .dashboard-header p {
+        margin: 6px 0 0;
+        color: #7083a0;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+
+/* =========================================================
+   APPLY BUTTON
+   ========================================================= */
+
+.apply-leave-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 7px;
+    background: #1f355d;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .apply-leave-button:hover {
+        background: #182b4c;
+        color: #ffffff;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(31, 53, 93, 0.16);
+    }
+
+    .apply-leave-button.disabled {
+        background: #e9edf3;
+        color: #8795a9;
+        cursor: not-allowed;
+        pointer-events: none;
+        box-shadow: none;
+    }
+
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.dashboard-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 7px;
+    font-size: 13.5px;
+}
+
+    .dashboard-alert svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.alert-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.pending-alert {
+    border: 1px solid #f2d487;
+    background: #fffaf0;
+    color: #8b671e;
+}
+
+.pending-icon {
+    color: #8b671e;
+}
+
+.pending-message {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+    .pending-message strong {
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+
+    .pending-message span {
+        font-size: 12.5px;
+        color: #967a3d;
+    }
+
+.success-alert {
+    border: 1px solid #bfe5cf;
+    background: #effaf3;
+    color: #197a43;
+}
+
+.success-icon {
+    color: #197a43;
+}
+
+.error-alert {
+    border: 1px solid #f1c4c4;
+    background: #fff3f3;
+    color: #bd2b2b;
+}
+
+.error-icon {
+    color: #bd2b2b;
+}
+
+
+/* =========================================================
+   LEAVE BALANCE
+   ========================================================= */
+
+.leave-balance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.balance-card {
+    padding: 18px 20px 16px;
+    background: #ffffff;
+    border: 1px solid #d9e1eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(31, 53, 93, 0.02);
+}
+
+.balance-card-label {
+    color: #647a99;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+}
+
+.balance-card-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 10px;
+    color: #111b2f;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+    .balance-card-value small {
+        color: #91a1b8;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+.balance-progress {
+    width: 100%;
+    height: 6px;
+    margin-top: 14px;
+    overflow: hidden;
+    background: #edf1f5;
+    border-radius: 999px;
+}
+
+.balance-progress-fill {
+    height: 100%;
+    background: #1f355d;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.balance-card-description {
+    margin-top: 10px;
+    color: #8292a8;
+    font-size: 12.5px;
+}
+
+
+/* =========================================================
+   REQUESTS CARD
+   ========================================================= */
+
+.requests-card {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #d9e1eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(31, 53, 93, 0.02);
+}
+
+.requests-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #e1e6ed;
+}
+
+    .requests-header h2 {
+        margin: 0;
+        color: #1f355d;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .requests-header p {
+        margin: 4px 0 0;
+        color: #7b8ca5;
+        font-size: 12.5px;
+    }
+
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.requests-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+    .requests-table th {
+        height: 44px;
+        padding: 0 20px;
+        background: #fbfcfd;
+        border-bottom: 1px solid #dce3eb;
+        color: #647895;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .requests-table td {
+        height: 58px;
+        padding: 0 20px;
+        border-bottom: 1px solid #e6ebf1;
+        color: #526783;
+        font-size: 13.5px;
+        white-space: nowrap;
+    }
+
+    .requests-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .requests-table tbody tr:hover {
+        background: #fcfdff;
+    }
+
+    .requests-table .leave-type {
+        color: #243b61;
+        font-weight: 500;
+    }
+
+    .requests-table .leave-days {
+        color: #1f355d;
+        font-weight: 700;
+    }
+
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 76px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+    .status-badge svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .status-badge.pending {
+        background: #fff5dd;
+        color: #d48b00;
+    }
+
+    .status-badge.approved {
+        background: #eaf7ef;
+        color: #23824d;
+    }
+
+    .status-badge.rejected {
+        background: #fff0f0;
+        color: #c63b3b;
+    }
+
+
+/* =========================================================
+   CANCEL BUTTON
+   ========================================================= */
+
+.cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    background: #ffffff;
+    border: 1px solid #cfd8e4;
+    border-radius: 6px;
+    color: #536783;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .cancel-button svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+    }
+
+    .cancel-button:hover {
+        background: #fff7f7;
+        border-color: #e0aaaa;
+        color: #c53939;
+    }
+
+.no-action {
+    color: #a8b4c3;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.empty-state {
+    height: 200px !important;
+    text-align: center !important;
+}
+
+.empty-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+    .empty-state-icon svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: #9aabc0;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.empty-state strong {
+    display: block;
+    color: #4c617d;
+    font-size: 13.5px;
+}
+
+.empty-state span {
+    display: block;
+    margin-top: 4px;
+    color: #91a0b4;
+    font-size: 12.5px;
+}
+
+
+/* =========================================================
+   CANCEL MODAL
+   ========================================================= */
+
+.cancel-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(22, 36, 61, 0.42);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+    .cancel-modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+.cancel-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 16px 44px rgba(20, 34, 58, 0.2);
+    transform: translateY(8px);
+    transition: transform 0.2s ease;
+}
+
+.cancel-modal-overlay.show .cancel-modal {
+    transform: translateY(0);
+}
+
+.cancel-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #fff4e1;
+    color: #b9790b;
+}
+
+    .cancel-modal-icon svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+    }
+
+.cancel-modal-content h3 {
+    margin: 0;
+    color: #1f355d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.cancel-modal-content p {
+    margin: 8px 0 0;
+    color: #71839d;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.cancel-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+    .cancel-modal-actions form {
+        margin: 0;
+    }
+
+.modal-secondary-button,
+.modal-danger-button {
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-secondary-button {
+    background: #ffffff;
+    border: 1px solid #d0d9e5;
+    color: #566a84;
+}
+
+    .modal-secondary-button:hover {
+        background: #f7f9fb;
+    }
+
+.modal-danger-button {
+    background: #c43d3d;
+    border: 1px solid #c43d3d;
+    color: #ffffff;
+}
+
+    .modal-danger-button:hover {
+        background: #ad3030;
+        border-color: #ad3030;
+    }
+
+body.modal-open {
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .dashboard-page {
+        padding: 32px 28px 56px;
+    }
+
+    .leave-balance-grid {
+        gap: 12px;
+    }
+
+    .balance-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .dashboard-header {
+        flex-direction: column;
+    }
+
+    .apply-leave-button {
+        width: 100%;
+    }
+
+    .leave-balance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .dashboard-page {
+        padding: 24px 16px 44px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+
+    .dashboard-header p {
+        font-size: 13px;
+    }
+
+    .dashboard-alert {
+        align-items: flex-start;
+    }
+
+    .balance-card-value {
+        font-size: 24px;
+    }
+
+    .requests-header {
+        padding: 16px;
+    }
+
+    .requests-table th,
+    .requests-table td {
+        padding: 0 14px;
+    }
+
+    .cancel-modal {
+        padding: 20px;
+    }
+
+    .cancel-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .modal-secondary-button,
+    .modal-danger-button {
+        width: 100%;
+    }
+}
