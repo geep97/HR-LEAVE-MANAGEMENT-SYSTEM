@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using HR_Leave_Management_System.Data;
 
 #nullable disable
 

@@ -2,9 +2,11 @@
 {
     public enum LeaveStatus
     {
+        PendingSupervisor,
+        PendingHOD,
+        PendingHR,
         Approved,
-        Pending,
-        Rejected
-
+        Rejected,
+        Cancelled
     }
 }

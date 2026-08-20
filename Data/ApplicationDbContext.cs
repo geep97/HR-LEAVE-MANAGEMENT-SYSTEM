@@ -2,19 +2,27 @@
 using Microsoft.EntityFrameworkCore;
 using HR_Leave_Management_System.Models;
 
-
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+namespace HR_Leave_Management_System.Data
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-        : base(options)
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
+        public ApplicationDbContext(
+            DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<LeaveRequest> LeaveRequests { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<ApplicationUser>()
+                .HasOne(user => user.Supervisor)
+                .WithMany()
+                .HasForeignKey(user => user.SupervisorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
     }
-
-
-    public DbSet<LeaveRequest> LeaveRequests { get; set; }
-
-
 }
-
-
-

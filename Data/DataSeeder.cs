@@ -16,7 +16,6 @@ namespace HR_Leave_Management_System.Data
             _roleManager = roleManager;
         }
 
-
         public async Task SeedAsync()
         {
             await SeedRolesAsync();
@@ -25,17 +24,12 @@ namespace HR_Leave_Management_System.Data
 
             await SeedHRAsync();
 
-            await SeedHODAsync();
+            var hod = await SeedHODAsync();
 
-            await SeedSupervisorAsync();
+            var supervisor = await SeedSupervisorAsync(hod);
 
-            await SeedWorkerAsync();
+            await SeedWorkerAsync(supervisor);
         }
-
-
-        // =========================================
-        // ROLES
-        // =========================================
 
         private async Task SeedRolesAsync()
         {
@@ -47,7 +41,6 @@ namespace HR_Leave_Management_System.Data
                 "Supervisor",
                 "Worker"
             };
-
 
             foreach (var role in roles)
             {
@@ -72,11 +65,6 @@ namespace HR_Leave_Management_System.Data
             }
         }
 
-
-        // =========================================
-        // ADMIN
-        // =========================================
-
         private async Task SeedAdminAsync()
         {
             await CreateUserAsync(
@@ -86,11 +74,6 @@ namespace HR_Leave_Management_System.Data
                 password: "Admin@12345",
                 role: "Admin");
         }
-
-
-        // =========================================
-        // HR
-        // =========================================
 
         private async Task SeedHRAsync()
         {
@@ -102,57 +85,113 @@ namespace HR_Leave_Management_System.Data
                 role: "HR");
         }
 
-
-        // =========================================
-        // HOD
-        // =========================================
-
-        private async Task SeedHODAsync()
+        private async Task<ApplicationUser> SeedHODAsync()
         {
-            await CreateUserAsync(
-                firstName: "Kwame",
-                lastName: "Asante",
-                email: "hod@ghanafleet.com",
-                password: "HoD@12345",
-                role: "HOD");
+            var hod =
+                await CreateUserAsync(
+                    firstName: "Kwame",
+                    lastName: "Asante",
+                    email: "hod@ghanafleet.com",
+                    password: "HoD@12345",
+                    role: "HOD");
+
+            var hr =
+                await _userManager.FindByEmailAsync(
+                    "hr@ghanafleet.com");
+
+            if (hr != null &&
+                hod.SupervisorId != hr.Id)
+            {
+                hod.SupervisorId = hr.Id;
+
+                var updateResult =
+                    await _userManager.UpdateAsync(hod);
+
+                if (!updateResult.Succeeded)
+                {
+                    var errors =
+                        string.Join(
+                            ", ",
+                            updateResult.Errors.Select(
+                                e => e.Description));
+
+                    throw new Exception(
+                        $"Failed to assign HR as supervisor for {hod.Email}: {errors}");
+                }
+            }
+
+            return hod;
         }
 
-
-        // =========================================
-        // SUPERVISOR
-        // =========================================
-
-        private async Task SeedSupervisorAsync()
+        private async Task<ApplicationUser> SeedSupervisorAsync(
+            ApplicationUser hod)
         {
-            await CreateUserAsync(
-                firstName: "Kofi",
-                lastName: "Mensah",
-                email: "supervisor@ghanafleet.com",
-                password: "Supervisor@12345",
-                role: "Supervisor");
+            var supervisor =
+                await CreateUserAsync(
+                    firstName: "Kofi",
+                    lastName: "Mensah",
+                    email: "supervisor@ghanafleet.com",
+                    password: "Supervisor@12345",
+                    role: "Supervisor");
+
+            if (supervisor.SupervisorId != hod.Id)
+            {
+                supervisor.SupervisorId = hod.Id;
+
+                var updateResult =
+                    await _userManager.UpdateAsync(supervisor);
+
+                if (!updateResult.Succeeded)
+                {
+                    var errors =
+                        string.Join(
+                            ", ",
+                            updateResult.Errors.Select(
+                                e => e.Description));
+
+                    throw new Exception(
+                        $"Failed to assign HOD as supervisor for {supervisor.Email}: {errors}");
+                }
+            }
+
+            return supervisor;
         }
 
-
-        // =========================================
-        // WORKER
-        // =========================================
-
-        private async Task SeedWorkerAsync()
+        private async Task<ApplicationUser> SeedWorkerAsync(
+            ApplicationUser supervisor)
         {
-            await CreateUserAsync(
-                firstName: "Ama",
-                lastName: "Owusu",
-                email: "worker@ghanafleet.com",
-                password: "Worker@12345",
-                role: "Worker");
+            var worker =
+                await CreateUserAsync(
+                    firstName: "Ama",
+                    lastName: "Owusu",
+                    email: "worker@ghanafleet.com",
+                    password: "Worker@12345",
+                    role: "Worker");
+
+            if (worker.SupervisorId != supervisor.Id)
+            {
+                worker.SupervisorId = supervisor.Id;
+
+                var updateResult =
+                    await _userManager.UpdateAsync(worker);
+
+                if (!updateResult.Succeeded)
+                {
+                    var errors =
+                        string.Join(
+                            ", ",
+                            updateResult.Errors.Select(
+                                e => e.Description));
+
+                    throw new Exception(
+                        $"Failed to assign supervisor for {worker.Email}: {errors}");
+                }
+            }
+
+            return worker;
         }
 
-
-        // =========================================
-        // CREATE USER
-        // =========================================
-
-        private async Task CreateUserAsync(
+        private async Task<ApplicationUser> CreateUserAsync(
             string firstName,
             string lastName,
             string email,
@@ -162,42 +201,46 @@ namespace HR_Leave_Management_System.Data
             var existingUser =
                 await _userManager.FindByEmailAsync(email);
 
-
             if (existingUser != null)
             {
-                // Make sure an existing user has the
-                // correct role.
-
                 if (!await _userManager.IsInRoleAsync(
                         existingUser,
                         role))
                 {
-                    await _userManager.AddToRoleAsync(
-                        existingUser,
-                        role);
+                    var existingRoleResult =
+                        await _userManager.AddToRoleAsync(
+                            existingUser,
+                            role);
+
+                    if (!existingRoleResult.Succeeded)
+                    {
+                        var errors =
+                            string.Join(
+                                ", ",
+                                existingRoleResult.Errors.Select(
+                                    e => e.Description));
+
+                        throw new Exception(
+                            $"Failed to assign role {role} to {email}: {errors}");
+                    }
                 }
 
-                return;
+                return existingUser;
             }
-
 
             var user = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
-
                 FirstName = firstName,
                 LastName = lastName,
-
                 EmailConfirmed = true
             };
-
 
             var result =
                 await _userManager.CreateAsync(
                     user,
                     password);
-
 
             if (!result.Succeeded)
             {
@@ -211,12 +254,10 @@ namespace HR_Leave_Management_System.Data
                     $"Failed to seed user {email}: {errors}");
             }
 
-
             var roleResult =
                 await _userManager.AddToRoleAsync(
                     user,
                     role);
-
 
             if (!roleResult.Succeeded)
             {
@@ -229,6 +270,8 @@ namespace HR_Leave_Management_System.Data
                 throw new Exception(
                     $"Failed to assign role {role} to {email}: {errors}");
             }
+
+            return user;
         }
     }
 }

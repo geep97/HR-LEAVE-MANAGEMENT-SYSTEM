@@ -13,11 +13,6 @@ namespace HR_Leave_Management_System.Services
             _context = context;
         }
 
-
-        // =========================================
-        // CHECK IF USER CAN APPLY
-        // =========================================
-
         public async Task<bool> CanApplyForLeaveAsync(string userId)
         {
             var today = DateTime.Today;
@@ -27,8 +22,9 @@ namespace HR_Leave_Management_System.Services
                     .AnyAsync(l =>
                         l.UserId == userId &&
                         (
-                            l.Status == LeaveStatus.Pending ||
-
+                            l.Status == LeaveStatus.PendingSupervisor ||
+                            l.Status == LeaveStatus.PendingHOD ||
+                            l.Status == LeaveStatus.PendingHR ||
                             (
                                 l.Status == LeaveStatus.Approved &&
                                 l.EndDate.Date >= today
@@ -37,11 +33,6 @@ namespace HR_Leave_Management_System.Services
 
             return !hasBlockingLeave;
         }
-
-
-        // =========================================
-        // SUBMIT LEAVE
-        // =========================================
 
         public async Task SubmitLeaveAsync(
             string userId,
@@ -57,18 +48,13 @@ namespace HR_Leave_Management_System.Services
                 StartDate = startDate,
                 EndDate = endDate,
                 Reason = reason,
-                Status = LeaveStatus.Pending
+                Status = LeaveStatus.PendingSupervisor
             };
 
             _context.LeaveRequests.Add(leaveRequest);
 
             await _context.SaveChangesAsync();
         }
-
-
-        // =========================================
-        // CANCEL LEAVE
-        // =========================================
 
         public async Task<bool> CancelLeaveAsync(
             int leaveRequestId,
@@ -80,22 +66,82 @@ namespace HR_Leave_Management_System.Services
                         l.Id == leaveRequestId &&
                         l.UserId == userId);
 
-            // Request does not exist or does not belong
-            // to the current user.
             if (leaveRequest == null)
             {
                 return false;
             }
 
-
-            // Only pending requests can be cancelled.
-            if (leaveRequest.Status != LeaveStatus.Pending)
+            if (leaveRequest.Status != LeaveStatus.PendingSupervisor &&
+                leaveRequest.Status != LeaveStatus.PendingHOD &&
+                leaveRequest.Status != LeaveStatus.PendingHR)
             {
                 return false;
             }
 
-
             _context.LeaveRequests.Remove(leaveRequest);
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<List<LeaveRequest>> GetSupervisorPendingRequestsAsync(
+            string supervisorId)
+        {
+            return await _context.LeaveRequests
+                .Include(l => l.User)
+                .Where(l =>
+                    l.Status == LeaveStatus.PendingSupervisor &&
+                    l.User != null &&
+                    l.User.SupervisorId == supervisorId)
+                .OrderBy(l => l.StartDate)
+                .ToListAsync();
+        }
+
+        public async Task<bool> ApproveAsSupervisorAsync(
+            int leaveRequestId,
+            string supervisorId)
+        {
+            var leaveRequest =
+                await _context.LeaveRequests
+                    .Include(l => l.User)
+                    .FirstOrDefaultAsync(l =>
+                        l.Id == leaveRequestId &&
+                        l.Status == LeaveStatus.PendingSupervisor &&
+                        l.User != null &&
+                        l.User.SupervisorId == supervisorId);
+
+            if (leaveRequest == null)
+            {
+                return false;
+            }
+
+            leaveRequest.Status = LeaveStatus.PendingHOD;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> RejectAsSupervisorAsync(
+            int leaveRequestId,
+            string supervisorId)
+        {
+            var leaveRequest =
+                await _context.LeaveRequests
+                    .Include(l => l.User)
+                    .FirstOrDefaultAsync(l =>
+                        l.Id == leaveRequestId &&
+                        l.Status == LeaveStatus.PendingSupervisor &&
+                        l.User != null &&
+                        l.User.SupervisorId == supervisorId);
+
+            if (leaveRequest == null)
+            {
+                return false;
+            }
+
+            leaveRequest.Status = LeaveStatus.Rejected;
 
             await _context.SaveChangesAsync();
 

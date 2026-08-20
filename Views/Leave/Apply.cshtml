@@ -10,49 +10,54 @@
           asp-append-version="true" />
 }
 
-
 <div class="leave-content">
-
-    <!-- PAGE HEADER -->
 
     <div class="leave-page-header">
 
         <div>
-            <h1>Apply for Leave</h1>
+
+            <h1>
+                Apply for Leave
+            </h1>
 
             <p>
                 Submit a request for leave from work.
             </p>
+
         </div>
 
-
-        <a asp-controller="Home"
-           asp-action="Index"
-           class="leave-back-button">
-            ← Back to Dashboard
-        </a>
+        @if (User.IsInRole("Supervisor"))
+        {
+            <a asp-controller="Supervisor"
+               asp-action="Index"
+               class="leave-back-button">
+                ← Back to Dashboard
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="leave-back-button">
+                ← Back to Dashboard
+            </a>
+        }
 
     </div>
 
-
-    <!-- APPLICATION CARD -->
-
     <div class="leave-card">
-
-        <!-- CARD HEADER -->
 
         <div class="leave-card-header">
 
-            <h2>Leave Application</h2>
+            <h2>
+                Leave Application
+            </h2>
 
             <p>
                 Complete the form below to submit your leave request.
             </p>
 
         </div>
-
-
-        <!-- FORM -->
 
         <form asp-controller="Leave"
               asp-action="Apply"
@@ -61,15 +66,9 @@
 
             @Html.AntiForgeryToken()
 
-
-            <!-- VALIDATION SUMMARY -->
-
             <div asp-validation-summary="ModelOnly"
                  class="leave-validation-summary">
             </div>
-
-
-            <!-- LEAVE TYPE -->
 
             <div class="leave-form-group">
 
@@ -99,13 +98,7 @@
 
             </div>
 
-
-            <!-- DATES -->
-
             <div class="leave-date-row">
-
-
-                <!-- START DATE -->
 
                 <div class="leave-form-group">
 
@@ -123,9 +116,6 @@
                     </span>
 
                 </div>
-
-
-                <!-- END DATE -->
 
                 <div class="leave-form-group">
 
@@ -146,9 +136,6 @@
 
             </div>
 
-
-            <!-- REASON -->
-
             <div class="leave-form-group">
 
                 <label asp-for="Reason">
@@ -165,17 +152,24 @@
 
             </div>
 
-
-            <!-- ACTIONS -->
-
             <div class="leave-form-actions">
 
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="leave-cancel-button">
-                    Cancel
-                </a>
-
+                @if (User.IsInRole("Supervisor"))
+                {
+                    <a asp-controller="Supervisor"
+                       asp-action="Index"
+                       class="leave-cancel-button">
+                        Cancel
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="leave-cancel-button">
+                        Cancel
+                    </a>
+                }
 
                 <button type="submit"
                         class="leave-submit-button">
@@ -190,7 +184,6 @@
 
 </div>
 
-
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
@@ -200,23 +193,15 @@
         const startDate = document.getElementById("startDate");
         const endDate = document.getElementById("endDate");
 
-
-        // Prevent selecting dates in the past
         const today = new Date().toISOString().split("T")[0];
 
         startDate.min = today;
         endDate.min = today;
 
-
-        // When the start date changes,
-        // the end date cannot be earlier than it.
         startDate.addEventListener("change", function () {
 
             endDate.min = startDate.value;
 
-            // If the current end date is before
-            // the newly selected start date,
-            // clear the end date.
             if (
                 endDate.value &&
                 endDate.value < startDate.value
@@ -227,4 +212,5 @@
         });
 
     </script>
+
 }

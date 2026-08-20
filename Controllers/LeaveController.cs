@@ -1,8 +1,8 @@
-﻿using HR_Leave_Management_System.Models;
-using HR_Leave_Management_System.Models.ViewModel;
+﻿using HR_Leave_Management_System.Models.ViewModel;
 using HR_Leave_Management_System.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace HR_Leave_Management_System.Controllers
 {
@@ -11,54 +11,37 @@ namespace HR_Leave_Management_System.Controllers
     {
         private readonly ILeaveService _leaveService;
 
-        public LeaveController(
-            ILeaveService leaveService)
+        public LeaveController(ILeaveService leaveService)
         {
             _leaveService = leaveService;
         }
 
-
-        // =========================================
-        // APPLY - GET
-        // =========================================
-
         [HttpGet]
         public async Task<IActionResult> Apply()
         {
-            var userId = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier
-            )?.Value;
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
             }
 
-
             var canApply =
                 await _leaveService
                     .CanApplyForLeaveAsync(userId);
 
-
             if (!canApply)
             {
-                TempData["LeaveError"] =
-                    "You cannot apply for leave because you already have a pending or active leave request.";
+                SetMessage(
+                    "You cannot apply for leave because you already have a pending or active leave request.",
+                    false);
 
-                return RedirectToAction(
-                    "Index",
-                    "Home");
+                return RedirectToDashboard();
             }
 
-
-            return View(
-                new ApplyLeaveViewModel());
+            return View(new ApplyLeaveViewModel());
         }
-
-
-        // =========================================
-        // APPLY - POST
-        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -70,39 +53,26 @@ namespace HR_Leave_Management_System.Controllers
                 return View(model);
             }
 
-
-            var userId = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier
-            )?.Value;
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
             }
 
-
-            // Check again before submitting.
-            //
-            // This protects against someone bypassing
-            // the dashboard button.
-
             var canApply =
                 await _leaveService
                     .CanApplyForLeaveAsync(userId);
 
-
             if (!canApply)
             {
-                TempData["LeaveError"] =
-                    "You cannot apply for leave because you already have a pending or active leave request.";
+                SetMessage(
+                    "You cannot apply for leave because you already have a pending or active leave request.",
+                    false);
 
-                return RedirectToAction(
-                    "Index",
-                    "Home");
+                return RedirectToDashboard();
             }
-
-
-            // Make sure dates exist.
 
             if (!model.StartDate.HasValue ||
                 !model.EndDate.HasValue)
@@ -114,19 +84,15 @@ namespace HR_Leave_Management_System.Controllers
                 return View(model);
             }
 
-
-            // End date cannot be before start date.
-
             if (model.EndDate.Value.Date <
                 model.StartDate.Value.Date)
             {
                 ModelState.AddModelError(
-                    string.Empty,
+                    "EndDate",
                     "End date cannot be before start date.");
 
                 return View(model);
             }
-
 
             await _leaveService.SubmitLeaveAsync(
                 userId,
@@ -135,57 +101,86 @@ namespace HR_Leave_Management_System.Controllers
                 model.EndDate.Value,
                 model.Reason);
 
+            SetMessage(
+                "Your leave request has been submitted successfully.",
+                true);
 
-            TempData["LeaveSuccess"] =
-                "Your leave request has been submitted successfully.";
-
-
-            return RedirectToAction(
-                "Index",
-                "Home");
+            return RedirectToDashboard();
         }
-
-
-        // =========================================
-        // CANCEL LEAVE
-        // =========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancel(
-            int id)
+        public async Task<IActionResult> Cancel(int id)
         {
-            var userId = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier
-            )?.Value;
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
             }
 
-
             var cancelled =
                 await _leaveService.CancelLeaveAsync(
                     id,
                     userId);
 
-
             if (cancelled)
             {
-                TempData["LeaveSuccess"] =
-                    "Your pending leave request has been cancelled.";
+                SetMessage(
+                    "Your pending leave request has been cancelled.",
+                    true);
             }
             else
             {
-                TempData["LeaveError"] =
-                    "The leave request could not be cancelled.";
+                SetMessage(
+                    "The leave request could not be cancelled.",
+                    false);
             }
 
+            return RedirectToDashboard();
+        }
+
+        private IActionResult RedirectToDashboard()
+        {
+            if (User.IsInRole("Supervisor"))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Supervisor");
+            }
 
             return RedirectToAction(
                 "Index",
                 "Home");
+        }
+
+        private void SetMessage(
+            string message,
+            bool success)
+        {
+            if (User.IsInRole("Supervisor"))
+            {
+                if (success)
+                {
+                    TempData["SupervisorSuccess"] = message;
+                }
+                else
+                {
+                    TempData["SupervisorError"] = message;
+                }
+
+                return;
+            }
+
+            if (success)
+            {
+                TempData["LeaveSuccess"] = message;
+            }
+            else
+            {
+                TempData["LeaveError"] = message;
+            }
         }
     }
 }

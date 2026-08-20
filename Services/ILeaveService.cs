@@ -17,5 +17,16 @@ namespace HR_Leave_Management_System.Services
         Task<bool> CancelLeaveAsync(
             int leaveRequestId,
             string userId);
+
+        Task<List<LeaveRequest>> GetSupervisorPendingRequestsAsync(
+            string supervisorId);
+
+        Task<bool> ApproveAsSupervisorAsync(
+            int leaveRequestId,
+            string supervisorId);
+
+        Task<bool> RejectAsSupervisorAsync(
+            int leaveRequestId,
+            string supervisorId);
     }
 }

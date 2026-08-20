@@ -17,47 +17,50 @@
         @ViewData["Title"] - Ghana Leave Management System
     </title>
 
-
-    <!-- Global CSS -->
     <link rel="stylesheet"
           href="~/css/site.css"
           asp-append-version="true" />
 
-    <!-- Shared Layout / Navigation CSS -->
     <link rel="stylesheet"
           href="~/css/layout.css"
           asp-append-version="true" />
 
-    <!-- Dashboard CSS -->
     <link rel="stylesheet"
           href="~/css/dashboard.css"
           asp-append-version="true" />
 
-    <!-- Leave Application CSS -->
     <link rel="stylesheet"
           href="~/css/leave.css"
           asp-append-version="true" />
 
+    <link rel="stylesheet"
+          href="~/css/supervisor.css"
+          asp-append-version="true" />
 
-    <!-- Optional page-specific styles -->
     @await RenderSectionAsync("Styles", required: false)
 
 </head>
-
 
 <body>
 
     <div class="app-shell">
 
+        @{
+            var currentUser = User.Identity?.IsAuthenticated == true
+                ? await UserManager.GetUserAsync(User)
+                : null;
 
-        <!-- =========================================
-             SHARED TOP NAVIGATION
-             ========================================= -->
+            var isSupervisor = currentUser != null &&
+                               await UserManager.IsInRoleAsync(
+                                   currentUser,
+                                   "Supervisor");
+
+            var dashboardController = isSupervisor
+                ? "Supervisor"
+                : "Home";
+        }
 
         <header class="topbar">
-
-
-            <!-- BRAND -->
 
             <div class="topbar-brand">
 
@@ -69,15 +72,9 @@
 
             </div>
 
-
-            <!-- MAIN NAVIGATION -->
-
             <nav class="main-navigation">
 
-
-                <!-- DASHBOARD -->
-
-                <a asp-controller="Home"
+                <a asp-controller="@dashboardController"
                    asp-action="Index"
                    class="navigation-link">
 
@@ -124,9 +121,6 @@
 
                 </a>
 
-
-                <!-- APPLY FOR LEAVE -->
-
                 <a asp-controller="Leave"
                    asp-action="Apply"
                    class="navigation-link">
@@ -171,76 +165,43 @@
 
                 </a>
 
-
             </nav>
-
-
-            <!-- =========================================
-                 USER AREA
-                 ========================================= -->
 
             <div class="topbar-user">
 
-
                 <div class="user-information">
-
-
-                    <!-- USER NAME -->
 
                     <strong>
 
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (currentUser != null)
                         {
-                            var currentUser =
-                                await UserManager.GetUserAsync(User);
-
-                            if (currentUser != null)
-                            {
-                                @($"{currentUser.FirstName} {currentUser.LastName}")
-                            }
-                            else
-                            {
-                                @User.Identity.Name
-                            }
+                            @($"{currentUser.FirstName} {currentUser.LastName}")
+                        }
+                        else
+                        {
+                            @User.Identity?.Name
                         }
 
                     </strong>
 
-
-                    <!-- DIVIDER -->
-
                     <span class="user-divider"></span>
-
-
-                    <!-- USER ROLE -->
 
                     <span class="user-role">
 
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (currentUser != null)
                         {
-                            var currentUser =
-                                await UserManager.GetUserAsync(User);
+                            var roles =
+                                await UserManager.GetRolesAsync(currentUser);
 
-                            if (currentUser != null)
+                            if (roles.Any())
                             {
-                                var roles =
-                                    await UserManager.GetRolesAsync(currentUser);
-
-                                if (roles.Any())
-                                {
-                                    @roles.First().ToUpper()
-                                }
+                                @roles.First().ToUpper()
                             }
                         }
 
                     </span>
 
                 </div>
-
-
-                <!-- =========================================
-                     LOGOUT
-                     ========================================= -->
 
                 <form asp-controller="Account"
                       asp-action="Logout"
@@ -277,15 +238,9 @@
 
                 </form>
 
-
             </div>
 
         </header>
-
-
-        <!-- =========================================
-             PAGE CONTENT
-             ========================================= -->
 
         <main class="page-content">
 
@@ -293,13 +248,7 @@
 
         </main>
 
-
     </div>
-
-
-    <!-- =========================================
-         PAGE-SPECIFIC SCRIPTS
-         ========================================= -->
 
     @await RenderSectionAsync(
         "Scripts",

@@ -9,21 +9,21 @@
     var today = DateTime.Today;
 
     var hasBlockingLeave = Model.LeaveRequests.Any(l =>
-        l.Status == LeaveStatus.Pending ||
+        l.Status == LeaveStatus.PendingSupervisor ||
+        l.Status == LeaveStatus.PendingHOD ||
+        l.Status == LeaveStatus.PendingHR ||
         (
             l.Status == LeaveStatus.Approved &&
             l.EndDate.Date >= today
         ));
 
     var pendingCount = Model.LeaveRequests.Count(l =>
-        l.Status == LeaveStatus.Pending);
+        l.Status == LeaveStatus.PendingSupervisor ||
+        l.Status == LeaveStatus.PendingHOD ||
+        l.Status == LeaveStatus.PendingHR);
 }
 
 <div class="dashboard-page">
-
-    <!-- =========================================
-         PAGE HEADER
-         ========================================= -->
 
     <div class="dashboard-header">
 
@@ -54,11 +54,6 @@
 
     </div>
 
-
-    <!-- =========================================
-         SUCCESS MESSAGE
-         ========================================= -->
-
     @if (TempData["LeaveSuccess"] != null)
     {
         <div class="dashboard-alert success-alert">
@@ -81,11 +76,6 @@
 
         </div>
     }
-
-
-    <!-- =========================================
-         ERROR MESSAGE
-         ========================================= -->
 
     @if (TempData["LeaveError"] != null)
     {
@@ -121,11 +111,6 @@
 
         </div>
     }
-
-
-    <!-- =========================================
-         PENDING REQUEST ALERT
-         ========================================= -->
 
     @if (pendingCount > 0)
     {
@@ -164,14 +149,7 @@
         </div>
     }
 
-
-    <!-- =========================================
-         LEAVE BALANCE CARDS
-         ========================================= -->
-
     <div class="leave-balance-grid">
-
-        <!-- TOTAL ANNUAL DAYS -->
 
         <div class="balance-card">
 
@@ -203,9 +181,6 @@
 
         </div>
 
-
-        <!-- DAYS USED -->
-
         <div class="balance-card">
 
             <div class="balance-card-label">
@@ -228,12 +203,12 @@
 
                 <div class="balance-progress-fill"
                      style="width: @(Model.TotalAnnualDays > 0
-                         ? Math.Min(
-                             100,
-                             (double)Model.DaysUsed /
-                             Model.TotalAnnualDays * 100
-                         )
-                         : 0)%;">
+                                              ? Math.Min(
+                                                  100,
+                                                  (double)Model.DaysUsed /
+                                                  Model.TotalAnnualDays * 100
+                                              )
+                                              : 0)%;">
                 </div>
 
             </div>
@@ -243,9 +218,6 @@
             </div>
 
         </div>
-
-
-        <!-- DAYS REMAINING -->
 
         <div class="balance-card">
 
@@ -269,12 +241,12 @@
 
                 <div class="balance-progress-fill"
                      style="width: @(Model.TotalAnnualDays > 0
-                         ? Math.Min(
-                             100,
-                             (double)Model.DaysRemaining /
-                             Model.TotalAnnualDays * 100
-                         )
-                         : 0)%;">
+                                              ? Math.Min(
+                                                  100,
+                                                  (double)Model.DaysRemaining /
+                                                  Model.TotalAnnualDays * 100
+                                              )
+                                              : 0)%;">
                 </div>
 
             </div>
@@ -286,11 +258,6 @@
         </div>
 
     </div>
-
-
-    <!-- =========================================
-         LEAVE REQUESTS
-         ========================================= -->
 
     <section class="requests-card">
 
@@ -305,7 +272,6 @@
             </p>
 
         </div>
-
 
         <div class="requests-table-wrapper">
 
@@ -353,6 +319,11 @@
                                 (leave.EndDate.Date -
                                  leave.StartDate.Date).Days + 1;
 
+                            var isPending =
+                                leave.Status == LeaveStatus.PendingSupervisor ||
+                                leave.Status == LeaveStatus.PendingHOD ||
+                                leave.Status == LeaveStatus.PendingHR;
+
                             <tr>
 
                                 <td class="leave-type">
@@ -373,7 +344,7 @@
 
                                 <td>
 
-                                    @if (leave.Status == LeaveStatus.Pending)
+                                    @if (isPending)
                                     {
                                         <span class="status-badge pending">
 
@@ -407,6 +378,29 @@
 
                                         </span>
                                     }
+                                    else if (leave.Status == LeaveStatus.Cancelled)
+                                    {
+                                        <span class="status-badge rejected">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 aria-hidden="true">
+
+                                                <line x1="7"
+                                                      y1="7"
+                                                      x2="17"
+                                                      y2="17"></line>
+
+                                                <line x1="17"
+                                                      y1="7"
+                                                      x2="7"
+                                                      y2="17"></line>
+
+                                            </svg>
+
+                                            Cancelled
+
+                                        </span>
+                                    }
                                     else
                                     {
                                         <span class="status-badge rejected">
@@ -433,10 +427,9 @@
 
                                 </td>
 
-
                                 <td>
 
-                                    @if (leave.Status == LeaveStatus.Pending)
+                                    @if (isPending)
                                     {
                                         <button type="button"
                                                 class="cancel-button"
@@ -536,11 +529,6 @@
 
 </div>
 
-
-<!-- =========================================
-     CANCEL CONFIRMATION MODAL
-     ========================================= -->
-
 <div id="cancelModal"
      class="cancel-modal-overlay"
      aria-hidden="true">
@@ -570,7 +558,6 @@
 
         </div>
 
-
         <div class="cancel-modal-content">
 
             <h3>
@@ -584,7 +571,6 @@
 
         </div>
 
-
         <div class="cancel-modal-actions">
 
             <button type="button"
@@ -592,7 +578,6 @@
                     onclick="closeCancelModal()">
                 Keep Request
             </button>
-
 
             <form asp-controller="Leave"
                   asp-action="Cancel"
@@ -616,7 +601,6 @@
     </div>
 
 </div>
-
 
 <script>
 
@@ -642,7 +626,6 @@
         );
     }
 
-
     function closeCancelModal() {
 
         const modal =
@@ -660,7 +643,6 @@
         );
     }
 
-
     document
         .getElementById("cancelModal")
         .addEventListener(
@@ -673,7 +655,6 @@
 
             }
         );
-
 
     document.addEventListener(
         "keydown",
